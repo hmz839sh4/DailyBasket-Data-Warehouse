@@ -10,7 +10,7 @@ about sales, customers, stock and promotions.
 |---|---|---|
 | Phase 1 | Business analysis and dimensional design | Done |
 | Phase 2 | PostgreSQL warehouse, ETL, data quality | Done |
-| Phase 3 | OLAP queries and Power BI dashboard | Next |
+| Phase 3 | Analytical SQL, OLAP, indexing, Power BI dashboard, insights | Done |
 
 ## Folder structure
 
@@ -24,8 +24,10 @@ DWBI-Final-Project
 |-- 03_ETL                     SQL scripts + run_etl.py + the 2 Phase 2 reports
 |   `-- reports/               Data_Cleaning_Report.pdf, Data_Quality_Report.pdf, run log
 |-- 04_Data_Warehouse          star schema (6 dimensions, 3 fact tables)
-|-- 05_Analytics               reporting views + data quality checks (OLAP comes in Phase 3)
-|-- 06_Dashboard               Power BI file (Phase 3)
+|-- 05_Analytics               reporting views, quality checks, analytical + OLAP queries, indexing
+|   `-- query_outputs/         saved psql output of the Phase 3 queries
+|-- 06_Dashboard               Power BI file + build guide (Phase 3)
+|-- 07_Reports                 Phase 3 PDFs, presentation, charts, and the script that builds them
 `-- README.md
 ```
 
@@ -42,6 +44,29 @@ DWBI-Final-Project
 | Data cleaning report (PDF) | `03_ETL/reports/Data_Cleaning_Report.pdf` |
 | Data quality report (PDF) | `03_ETL/reports/Data_Quality_Report.pdf` |
 | Reporting views and quality checks | `05_Analytics/07_reporting_views.sql`, `05_Analytics/08_data_quality_checks.sql` |
+
+## Phase 3 deliverables and where to find them
+
+| Deliverable | File |
+|---|---|
+| Analytical SQL queries | `05_Analytics/11_analytical_queries.sql` (output: `05_Analytics/query_outputs/`) |
+| OLAP queries (ROLLUP, CUBE, GROUPING SETS, slice, dice, pivot) | `05_Analytics/12_olap_queries.sql` |
+| Reporting views (`vw_monthly_sales`, `vw_customer_analysis`, `vw_product_performance`) | `05_Analytics/10_phase3_reporting_views.sql` |
+| Query optimization (EXPLAIN ANALYZE before / after, CREATE INDEX) | `05_Analytics/13_query_optimization.sql` |
+| Indexing report (PDF) | `07_Reports/Indexing_Report.pdf` |
+| Power BI dashboard (PBIX) | `06_Dashboard/DailyBasket_Dashboard.pbix` (source as a Power BI Project: `06_Dashboard/pbip/`) |
+| Dashboard screenshots (PDF) | `06_Dashboard/Dashboard_Screenshots.pdf` (exported from Power BI) |
+| Business insights report (PDF) | `07_Reports/Business_Insights_Report.pdf` |
+| Final presentation (PPT) | `07_Reports/Final_Presentation.pptx` |
+
+To rebuild the Phase 3 documents from the database:
+
+```bash
+psql -d dailybasket_dw -f 05_Analytics/10_phase3_reporting_views.sql
+psql -d dailybasket_dw -f 05_Analytics/13_query_optimization.sql
+pip install reportlab matplotlib "psycopg[binary]" python-pptx
+python3 07_Reports/build_phase3_reports.py
+```
 
 ## The architecture
 
@@ -97,7 +122,8 @@ On Windows PowerShell use `$env:PGHOST="localhost"` style instead of `export`.
 To run the steps by hand, run these files in this order with `psql -d dailybasket_dw -f <file>`
 (the first one connects to the `postgres` database):
 
-`00` -> `01` -> `02` -> `03` -> `04` -> `05` -> `06` -> `07` -> `08` (and `09` to export cleaned CSVs).
+`00` -> `01` -> `02` -> `03` -> `04` -> `05` -> `06` -> `07` -> `10` -> `08` (and `09` to export cleaned CSVs).
+Phase 3 adds `11` and `12` (queries to run and read) and `13` (the indexing benchmark).
 
 To rebuild the two PDF reports: `pip install reportlab matplotlib "psycopg[binary]"` then `python3 03_ETL/build_reports.py`.
 
